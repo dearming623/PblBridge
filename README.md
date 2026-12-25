@@ -7,6 +7,29 @@ C# + .NET Framework 4.8 + WinForms。通过 PowerBuilder 7 的 ORCA 接口（`pb
 （原名 Pb7Exporter。改名后第一次启动时，如果 `%APPDATA%\PblBridge\settings.ini` 不存在，
 会读取原来的 `%APPDATA%\Pb7Exporter\settings.ini`，原文件保留不动。）
 
+## 下载与安装
+
+1. 到 [Releases](https://github.com/dearming623/PblBridge/releases) 下载最新的 `PblBridge-版本号.zip`，
+   解压到任意目录（如 `C:\Tools\PblBridge`），无需安装。zip 中有：
+   - `PblBridge.exe`：界面程序
+   - `pblbridge-cli.exe`：命令行（见下文“命令行”一节）
+   - 两者各自的 `.exe.config`，以及本说明和 LICENSE
+2. 运行环境：
+   - Windows 10 / 11（自带 .NET Framework 4.8；更早的 Windows 需先安装 .NET Framework 4.8）
+   - 本机已安装 **PowerBuilder 7**。程序要用其中的 `pborc70.dll` 及运行库，但**不附带这些文件**（Sybase 版权所有）。
+     首次启动后在“设置”页指定 PB7 ORCA 目录或点“自动查找”，详见“运行环境”一节
+3. 程序没有代码签名，第一次运行时 Windows SmartScreen 可能提示“已保护你的电脑”，点“更多信息”→“仍要运行”。
+   从浏览器下载的 zip 也可以先在文件属性中勾选“解除锁定”再解压
+4. 命令行（可选）：
+   - 把解压目录加入 `PATH`，就能在任意目录直接运行 `pblbridge-cli`
+   - 使用 pb7-* Claude Code skills 时，设置用户环境变量 `PBLBRIDGE_CLI` 为 `pblbridge-cli.exe` 的完整路径：
+
+     ```powershell
+     [Environment]::SetEnvironmentVariable('PBLBRIDGE_CLI', 'C:\Tools\PblBridge\pblbridge-cli.exe', 'User')
+     ```
+   - 确认版本：`pblbridge-cli version`
+5. 升级：用新版本的文件覆盖解压目录即可。设置保存在 `%APPDATA%\PblBridge\` 和各工程的 `pblbridge.json` 中，不受影响
+
 ## 界面
 
 主窗口分四个页签，导出、导入、运行各自的选项和日志互不影响，公共部分只在“设置”页修改：
@@ -116,6 +139,20 @@ dotnet build PblBridge.sln -c Release
 `src\PblBridge.Cli\bin\Release\net48\pblbridge-cli.exe`（命令行，目录中同时带有它依赖的 PblBridge.exe）
 
 项目固定 `PlatformTarget=x86`，**不要改成 AnyCPU/x64**，否则无法加载 32 位的 `pborc70.dll`。
+
+### 发布新版本
+
+1. 把 `src\PblBridge\PblBridge.csproj` 和 `src\PblBridge.Cli\PblBridge.Cli.csproj` 中的 `<Version>` 改成新版本号（两者必须一致）；
+   命令行行为有变化时，同时在 `src\PblBridge.Cli\VersionCommand.cs` 的 `Features` 中加一项
+2. 提交并推送，然后打标签并推送：
+
+   ```powershell
+   git tag v1.0.1
+   git push origin v1.0.1
+   ```
+3. GitHub Actions（`.github/workflows/release.yml`）会自动编译、打包，并创建 Release，上传 zip 和 SHA256。
+   标签与 csproj 中的版本号不一致时，工作流会失败，不会发布
+4. 本地预览打包结果：`powershell -ExecutionPolicy Bypass -File tools\package-release.ps1`（输出到 `dist\`）
 
 ## 命令行（pblbridge-cli）
 

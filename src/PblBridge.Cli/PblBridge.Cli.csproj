@@ -12,7 +12,8 @@
     <AssemblyName>pblbridge-cli</AssemblyName>
     <AssemblyTitle>PblBridge 命令行</AssemblyTitle>
     <Product>PblBridge</Product>
-    <Version>0.2.0</Version>
+    <Version>1.0.0</Version>
+    <Copyright>Copyright (c) 2026 dearming623</Copyright>
   </PropertyGroup>
 
   <ItemGroup>
