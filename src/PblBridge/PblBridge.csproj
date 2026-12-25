@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <!-- pborc70.dll 是 32 位 DLL，进程必须是 x86 -->
+    <PlatformTarget>x86</PlatformTarget>
+    <Prefer32Bit>true</Prefer32Bit>
+    <LangVersion>7.3</LangVersion>
+    <RootNamespace>PblBridge</RootNamespace>
+    <AssemblyName>PblBridge</AssemblyName>
+    <AssemblyTitle>PblBridge — PB7 PBL 与源码双向工具</AssemblyTitle>
+    <Product>PblBridge</Product>
+    <Version>0.2.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 命令行（PblBridge.Cli 项目，程序集 pblbridge-cli）读取界面程序的设置和编码选项 -->
+    <InternalsVisibleTo Include="pblbridge-cli" />
+  </ItemGroup>
+
+</Project>

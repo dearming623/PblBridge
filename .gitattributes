@@ -1,0 +1,2 @@
+# 仓库和工作区统一用 LF（与现有文件一致），避免 core.autocrlf 造成整文件换行变化
+* text=auto eol=lf
