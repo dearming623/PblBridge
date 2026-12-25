@@ -36,8 +36,7 @@ namespace PblBridge.Export
             string value = group.Value.TrimEnd(';');
             value = (value.Length > 0 ? value + ";" : string.Empty) + string.Join(";", entries);
 
-            string backup = pbtPath + ".bak_" + DateTime.Now.ToString("yyyyMMdd_HHmmss");
-            File.Copy(pbtPath, backup, false);
+            string backup = BackupFile.Create(pbtPath);
             File.WriteAllText(pbtPath, text.Substring(0, group.Index) + value + text.Substring(group.Index + group.Length), Encoding.Default);
             return backup;
         }

@@ -17,6 +17,7 @@ namespace PblBridge.Cli
             "export-escape-hxx",     // 0.2.0 起：导出时代码页解不了的字节写成 PowerScript 转义 ~hXX
             "import-batch-fallback", // 0.2.0 起：整批导入出错时整批改为逐个导入；带 ProxyName 的对象不参与整批
             "verbose",               // 0.2.0 起：--verbose 输出每个对象的状态变化
+            "backup-unique",         // 1.0.1 起：同一秒内多次备份不再失败，重名时备份名加 _2、_3 ...
         };
 
         public static CommandResult Run(CommandContext ctx)

@@ -17,7 +17,7 @@ namespace PblBridge.Import
         public string ApplicationLibrary { get; set; }
         public string ApplicationName { get; set; }
 
-        /// <summary>导入前把涉及的 PBL 复制一份 .bak_时间戳。</summary>
+        /// <summary>导入前把涉及的 PBL 复制一份 .bak_时间戳（同一秒内重名时加 _2、_3 ...，见 BackupFile）。</summary>
         public bool Backup { get; set; } = true;
 
         /// <summary>true：逐个导入并多轮重试；false：PBORCA_CompileEntryImportList 整批导入。</summary>
@@ -112,12 +112,11 @@ namespace PblBridge.Import
                 var libs = options.RebuildAfter
                     ? options.LibraryList
                     : pending.Select(p => p.File.TargetLibrary).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-                string stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
+                var now = DateTime.Now;
                 foreach (var lib in libs)
                 {
                     if (!File.Exists(lib)) continue; // 将要新建的 PBL 不需要备份
-                    string bak = lib + ".bak_" + stamp;
-                    File.Copy(lib, bak, false);
+                    string bak = BackupFile.Create(lib, now);
                     report(null, null, "已备份：" + bak);
                 }
             }

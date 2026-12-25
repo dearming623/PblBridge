@@ -88,7 +88,7 @@ C# + .NET Framework 4.8 + WinForms。通过 PowerBuilder 7 的 ORCA 接口（`pb
   - **整批导入**（默认）：`PBORCA_CompileEntryImportList`，ORCA 自己处理对象间（含循环）引用
   - **逐个导入**：按 Structure → Function → DataWindow → UserObject → Menu → Window 顺序，
     失败的对象下一轮重试（最多 5 轮），每个文件单独显示结果和编译错误
-- 默认导入前备份 PBL（`xxx.pbl.bak_yyyyMMdd_HHmmss`）；可选导入后全量重建
+- 默认导入前备份 PBL（`xxx.pbl.bak_yyyyMMdd_HHmmss`；同一秒内多次导入时依次加 `_2`、`_3`…，不覆盖已有备份）；可选导入后全量重建
 - **导入后校验**：每个对象导入后都从 PBL 导出核对源码，有二进制段的还确认 OLE 数据存在；
   整批导入时以校验结果为准，校验不通过的对象自动改为逐个导入
   - **整批导入返回错误时，整批的对象全部逐个重新导入**。原因：编译失败时 ORCA 仍会把源码写入 PBL，单看源码校验会误判为成功；
