@@ -91,6 +91,15 @@ namespace PblBridge.Import
             {
                 string body = LineBreak.Replace(f.Body, "\r\n");
                 string binary = f.BinarySection == null ? null : LineBreak.Replace(f.BinarySection.TrimEnd('\r', '\n', '\0'), "\r\n") + "\r\n";
+                // 旧版本导出的文件带有 ORCA 重复写出的最后一行，原样导入会被当成数据收进 PBL（见 BinarySection.Normalize）
+                if (binary != null)
+                {
+                    int removedLines, paddedLines;
+                    binary = BinarySection.Normalize(binary, out removedLines, out paddedLines);
+                    if (removedLines > 0)
+                        report(f, null, string.Format("提示：{0} 的 OLE 数据段有 {1} 行是旧版本导出时重复写出的，导入前已去掉",
+                            f.RelativePath, removedLines));
+                }
                 try
                 {
                     ansi.GetBytes(body);
@@ -425,8 +434,12 @@ namespace PblBridge.Import
                 try
                 {
                     bool quirk;
-                    if (session.TryExportBinary(p.File.TargetLibrary, p.File.Name, out quirk) == null)
+                    string actualBinary = session.TryExportBinary(p.File.TargetLibrary, p.File.Name, out quirk);
+                    if (actualBinary == null)
                         return "OLE/二进制数据没有导入，该对象中的 OLE 控件会丢失";
+                    if (BinarySection.DataLines(BinarySection.Normalize(actualBinary)) != BinarySection.DataLines(p.Binary))
+                        note = (note == null ? string.Empty : note + "\r\n")
+                            + "  警告：导入后 PBL 中的 OLE/二进制数据与文件中的不一致，请在 IDE 中检查该对象的 OLE 控件";
                 }
                 catch (OrcaException ex)
                 {

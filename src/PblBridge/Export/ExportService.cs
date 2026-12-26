@@ -360,6 +360,8 @@ namespace PblBridge.Export
                     verbatim = rawBinary.IndexOf(BinarySection.StartMarker, StringComparison.Ordinal) >= 0
                                && rawBinary.IndexOf(BinarySection.EndMarker, StringComparison.Ordinal) >= 0;
                     binary = verbatim ? rawBinary.TrimEnd('\0') : BinarySection.EnsureMarkers(rawBinary, out wrapped);
+                    // 去掉 ORCA 重复写出的最后一行、最后一行补 0，与 IDE 导出一致（见 BinarySection.Normalize）
+                    binary = BinarySection.Normalize(binary);
                 }
             }
 
